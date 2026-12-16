@@ -6,11 +6,20 @@ package bowling;
  * final de ce joueur
  */
 public class PartieMonoJoueur {
+	private static final int NOMBRE_DE_TOURS = 10;
+	private Tour tourCourant;
+	private final Tour premierTour;
 
 	/**
 	 * Constructeur
 	 */
 	public PartieMonoJoueur() {
+		Tour tour = new DernierTour(NOMBRE_DE_TOURS);
+		for (int numero = NOMBRE_DE_TOURS - 1; numero >= 1; numero--) {
+			tour = new Tour(numero, tour);
+		}
+		premierTour = tour;
+		tourCourant = premierTour;
 	}
 
 	/**
@@ -21,7 +30,14 @@ public class PartieMonoJoueur {
 	 * @return vrai si le joueur doit lancer à nouveau pour continuer son tour, faux sinon	
 	 */
 	public boolean enregistreLancer(int nombreDeQuillesAbattues) {
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		if (estTerminee()) {
+			throw new IllegalStateException("La partie est terminée");
+		}
+		boolean continueTour = tourCourant.enregistreLancer(nombreDeQuillesAbattues);
+		if (!continueTour) {
+			tourCourant = tourCourant.getSuivant();
+		}
+		return continueTour;
 	}
 
 	/**
@@ -31,14 +47,18 @@ public class PartieMonoJoueur {
 	 * @return Le score du joueur
 	 */
 	public int score() {
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		int s=0;
+		for(Tour t = premierTour; t != null; t = t.getSuivant()) {
+			s += t.score();
+		}
+		return s;
 	}
 
 	/**
 	 * @return vrai si la partie est terminée pour ce joueur, faux sinon
 	 */
 	public boolean estTerminee() {
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		return tourCourant==null;
 	}
 
 
@@ -46,7 +66,10 @@ public class PartieMonoJoueur {
 	 * @return Le numéro du tour courant [1..10], ou 0 si le jeu est fini
 	 */
 	public int numeroTourCourant() {
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		if (estTerminee()) {
+			return 0;
+		}
+		return tourCourant.getNumero();
 	}
 
 	/**
@@ -54,7 +77,9 @@ public class PartieMonoJoueur {
 	 *         est fini
 	 */
 	public int numeroProchainLancer() {
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		if (estTerminee()) {
+			return 0;
+		}
+		return tourCourant.nombreDeLancers() + 1;
 	}
-
 }
